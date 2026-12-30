@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Cuenta · Vérice</title>
+<meta name="description" content="Tus productos, licencias y versiones de Vérice">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#09090a;--panel:#131315;--raise:#1d1d20;--line:#2a2b2f;--text:#f5f5f7;--soft:#a9abb3;--bad:#ff8a8e;--warn:#efbd62}
+*{box-sizing:border-box}
+html{color-scheme:dark;background:var(--bg)}
+body{margin:0;min-height:100vh;min-height:100svh;color:var(--text);font:16px/1.5 -apple-system,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif}
+.blob{position:fixed;width:58vmax;aspect-ratio:1;border-radius:50%;filter:blur(90px);z-index:-1;animation:float 22s ease-in-out infinite alternate}
+.a{background:#303136;left:-26vmax;top:-32vmax}.b{background:#232428;right:-24vmax;bottom:-34vmax;animation-delay:-9s}
+@keyframes float{to{transform:translate(8vmax,5vmax) scale(1.12)}}
+[hidden]{display:none!important}
+h1,h2,h3,p,ul,dl,dd{margin:0;padding:0}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.12;font-weight:600;text-wrap:balance}
+h2{font-size:21px;line-height:1.25;font-weight:600;overflow-wrap:anywhere}
+.soft{color:var(--soft)}.small{font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:8px 18px;border:0;border-radius:999px;background:var(--raise);font-weight:500;cursor:pointer;text-decoration:none;white-space:nowrap;transition:background .15s,transform .15s}
+button:hover{background:#2a2a2e}button:active{transform:scale(.98)}
+button.main{background:var(--text);color:#09090a;font-weight:600}button.main:hover{background:#fff}
+button.text{background:none;padding:8px 10px;color:var(--soft)}button.text:hover{color:var(--text);background:none}
+button.bad{color:var(--bad)}
+button:disabled{opacity:.5;cursor:default;transform:none}
+:focus-visible{outline:2px solid #c9cad0;outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:#0f0f11}
+textarea{min-height:88px;resize:vertical}
+input[type=checkbox]{width:20px;min-height:20px;height:20px;accent-color:#f5f5f7;flex:none;margin:2px 0 0}
+input[type=file]{padding:9px 12px}
+/* Barra */
+header{display:flex;align-items:center;gap:16px;max-width:1040px;margin:0 auto;padding:22px 20px}
+.word{letter-spacing:.34em;font-size:15px;color:#d8d9de;margin-right:auto}
+.who{display:flex;align-items:center;gap:10px;min-width:0}
+.who img{width:34px;height:34px;border-radius:50%;background:var(--raise)}
+.who span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{max-width:1040px;margin:0 auto;padding:16px 20px 96px}
+/* Entrada */
+.gate{min-height:calc(100svh - 160px);display:grid;place-content:center;justify-items:center;text-align:center;gap:16px}
+.gate p{max-width:40ch;color:var(--soft)}.gate button{margin-top:10px;min-height:52px;padding:12px 30px}
+/* Pestañas */
+nav{display:flex;gap:4px;margin:0 0 28px;padding:4px;width:max-content;max-width:100%;overflow-x:auto;background:var(--panel);border-radius:999px;scrollbar-width:none}
+nav button{background:none;color:var(--soft);min-height:38px}nav button[aria-current=page]{background:var(--raise);color:var(--text)}
+.head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:24px}
+/* Productos */
+.product{background:var(--panel);border-radius:22px;padding:24px;margin-bottom:16px}
+.top{display:flex;flex-wrap:wrap;gap:16px;align-items:start;justify-content:space-between}
+.top>div:first-child{min-width:0;flex:1 1 260px}
+.state{display:inline-flex;align-items:center;gap:7px;font-size:14px;color:var(--soft)}
+.state::before{content:"";width:8px;height:8px;border-radius:50%;background:#7fd6a0}
+.state.suspended::before,.state.pending_claim::before{background:var(--warn)}.state.revoked::before{background:var(--bad)}.state.off::before{background:#6b6c73}
+.reason{margin-top:14px;padding:12px 16px;border-radius:14px;background:var(--raise);max-width:65ch;overflow-wrap:anywhere}
+.facts{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:18px;font-size:14px}.facts dt{color:var(--soft)}.facts div{min-width:0}.facts dd{overflow-wrap:anywhere}
+.facts a{color:inherit}
+.versions{list-style:none;margin-top:20px;border-top:1px solid var(--line)}
+.versions li{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.versions li:last-child{border-bottom:0;padding-bottom:0}
+.versions .info{flex:1 1 240px;min-width:0}.versions b{font-weight:600;font-variant-numeric:tabular-nums}
+.versions .notes{white-space:pre-line;overflow-wrap:anywhere;max-width:65ch;margin-top:4px;color:#d3d4d9;font-size:15px}
+.hiddenv b,.hiddenv .notes{opacity:.55}
+.empty{padding:56px 20px;text-align:center;color:var(--soft)}
+/* Licencias */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}.filters input{flex:1 1 260px}.filters select{flex:0 1 190px}
+.lic{background:var(--panel);border-radius:18px;margin-bottom:8px}
+.lic summary{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 110px;gap:4px 20px;align-items:center;padding:16px 20px;cursor:pointer;list-style:none;border-radius:18px}
+.lic summary::-webkit-details-marker{display:none}.lic summary:hover{background:#18181a}
+.lic summary>*{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lic .more{padding:4px 20px 20px}.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+code{font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace}
+.pager{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:20px}
+.log{list-style:none}.log li{display:flex;gap:4px 20px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}.log time{flex:0 0 150px;color:var(--soft);font-size:14px;line-height:24px}.log span{flex:1 1 260px;overflow-wrap:anywhere}
+/* Ventanas */
+dialog{width:min(480px,calc(100vw - 32px));max-height:calc(100svh - 32px);padding:26px;border:1px solid var(--line);border-radius:24px;background:#151517;color:var(--text)}
+dialog::backdrop{background:#000000a8;backdrop-filter:blur(3px)}
+dialog form{display:grid;gap:16px;margin-top:16px}label{display:grid;gap:6px;font-size:15px}label.check{display:flex;gap:12px;align-items:start}
+.buttons{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}.error{color:var(--bad);min-height:0}
+progress{width:100%;height:6px;appearance:none;border:0;border-radius:9px;overflow:hidden;background:var(--raise)}progress::-webkit-progress-bar{background:var(--raise)}progress::-webkit-progress-value{background:var(--text)}progress::-moz-progress-bar{background:var(--text)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);max-width:calc(100vw - 32px);padding:13px 22px;border-radius:18px;background:var(--text);color:#09090a;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media (max-width:620px){.lic summary{grid-template-columns:minmax(0,1fr) auto}.lic summary .owner{grid-row:2}.product{padding:20px}.who span{display:none}.top button.main{width:100%}.filters select{flex:1 1 100%}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="blob a"></div><div class="blob b"></div>
+<header><span class="word">VÉRICE</span><div class="who" id="who" hidden></div></header>
+<main id="main" aria-live="polite"></main>
+<dialog id="dialog"></dialog>
+<div id="toast" role="status"></div>
+<script>
+{
+  if (top !== self) document.documentElement.hidden = true; // nadie puede meter esta página dentro de otra
+  const API = 'https://simgvboxngaibwymklvu.supabase.co/functions/v1/portal';
+  const TEXTS = {
+    es: { title: 'Tu cuenta', gate: 'Entra con la cuenta de Roblox con la que compraste para ver tus licencias y descargar tus productos.', enter: 'Entrar con Roblox', out: 'Salir', mine: 'Tus productos',
+      active: 'Activa', suspended: 'Suspendida', revoked: 'Revocada', pending_claim: 'Pendiente', team: 'Acceso de equipo', review: 'En revisión',
+      since: 'Desde', person: 'Persona autorizada', nobody: 'Nadie', first: 'Primer uso', view: 'Ver en Roblox', unused: 'Aún sin usar', reason: 'Motivo', help: 'Si crees que es un error, contacta a un administrador en Discord.',
+      download: 'Descargar', current: 'Versión actual', nofile: 'El archivo todavía no está disponible.', started: 'La descarga empezó',
+      empty: 'Todavía no tienes productos en esta cuenta. Si compraste, comprueba que entraste con la cuenta de Roblox correcta.', nodiscord: 'Tu Discord no está vinculado. Usa /link en nuestro servidor para recibir tus productos y avisos por mensaje directo.',
+      cancelled: 'Cancelaste la entrada. Puedes intentarlo otra vez.', expired: 'El intento de entrada venció. Inténtalo otra vez.', session: 'Tu sesión terminó. Entra otra vez.', fail: 'No se pudo completar. Inténtalo otra vez.', gone: 'Ese archivo ya no está disponible para ti.', loading: 'Cargando…' },
+    en: { title: 'Your account', gate: 'Sign in with the Roblox account you bought with to see your licenses and download your products.', enter: 'Sign in with Roblox', out: 'Sign out', mine: 'Your products',
+      active: 'Active', suspended: 'Suspended', revoked: 'Revoked', pending_claim: 'Pending', team: 'Team access', review: 'Under review',
+      since: 'Since', person: 'Authorized person', nobody: 'Nobody', first: 'First used', view: 'View on Roblox', unused: 'Not used yet', reason: 'Reason', help: 'If you think this is a mistake, contact an administrator on Discord.',
+      download: 'Download', current: 'Current version', nofile: 'The file isn’t available yet.', started: 'Download started',
+      empty: 'You don’t have any products on this account yet. If you bought one, check that you signed in with the right Roblox account.', nodiscord: 'Your Discord isn’t linked. Use /link in our server to get your products and notices by direct message.',
+      cancelled: 'You cancelled the sign-in. You can try again.', expired: 'That sign-in attempt expired. Please try again.', session: 'Your session ended. Please sign in again.', fail: 'Something went wrong. Please try again.', gone: 'That file is no longer available to you.', loading: 'Loading…' },
+    pt: { title: 'Sua conta', gate: 'Entre com a conta do Roblox usada na compra para ver suas licenças e baixar seus produtos.', enter: 'Entrar com o Roblox', out: 'Sair', mine: 'Seus produtos',
+      active: 'Ativa', suspended: 'Suspensa', revoked: 'Revogada', pending_claim: 'Pendente', team: 'Acesso da equipe', review: 'Em análise',
+      since: 'Desde', person: 'Pessoa autorizada', nobody: 'Ninguém', first: 'Primeiro uso', view: 'Ver no Roblox', unused: 'Ainda sem uso', reason: 'Motivo', help: 'Se acha que é um engano, fale com um administrador no Discord.',
+      download: 'Baixar', current: 'Versão atual', nofile: 'O arquivo ainda não está disponível.', started: 'O download começou',
+      empty: 'Você ainda não tem produtos nesta conta. Se comprou, confira se entrou com a conta certa do Roblox.', nodiscord: 'Seu Discord não está vinculado. Use /link no nosso servidor para receber produtos e avisos por mensagem direta.',
+      cancelled: 'Você cancelou a entrada. Pode tentar de novo.', expired: 'A tentativa de entrada expirou. Tente de novo.', session: 'Sua sessão terminou. Entre de novo.', fail: 'Não foi possível concluir. Tente de novo.', gone: 'Esse arquivo não está mais disponível para você.', loading: 'Carregando…' },
+    fr: { title: 'Ton compte', gate: 'Connecte-toi avec le compte Roblox utilisé pour l’achat afin de voir tes licences et télécharger tes produits.', enter: 'Se connecter avec Roblox', out: 'Se déconnecter', mine: 'Tes produits',
+      active: 'Active', suspended: 'Suspendue', revoked: 'Révoquée', pending_claim: 'En attente', team: 'Accès équipe', review: 'En cours d’examen',
+      since: 'Depuis', person: 'Personne autorisée', nobody: 'Personne', first: 'Première utilisation', view: 'Voir sur Roblox', unused: 'Pas encore utilisée', reason: 'Motif', help: 'Si tu penses que c’est une erreur, contacte un administrateur sur Discord.',
+      download: 'Télécharger', current: 'Version actuelle', nofile: 'Le fichier n’est pas encore disponible.', started: 'Le téléchargement a commencé',
+      empty: 'Tu n’as pas encore de produits sur ce compte. Si tu as acheté, vérifie que tu utilises le bon compte Roblox.', nodiscord: 'Ton Discord n’est pas lié. Utilise /link sur notre serveur pour recevoir tes produits et avis par message privé.',
+      cancelled: 'Tu as annulé la connexion. Tu peux réessayer.', expired: 'La tentative de connexion a expiré. Réessaie.', session: 'Ta session est terminée. Reconnecte-toi.', fail: 'Impossible de terminer. Réessaie.', gone: 'Ce fichier n’est plus disponible pour toi.', loading: 'Chargement…' },
+    it: { title: 'Il tuo account', gate: 'Accedi con l’account Roblox usato per l’acquisto per vedere le licenze e scaricare i prodotti.', enter: 'Accedi con Roblox', out: 'Esci', mine: 'I tuoi prodotti',
+      active: 'Attiva', suspended: 'Sospesa', revoked: 'Revocata', pending_claim: 'In attesa', team: 'Accesso del team', review: 'In verifica',
+      since: 'Dal', person: 'Persona autorizzata', nobody: 'Nessuno', first: 'Primo uso', view: 'Vedi su Roblox', unused: 'Non ancora usata', reason: 'Motivo', help: 'Se pensi che sia un errore, contatta un amministratore su Discord.',
+      download: 'Scarica', current: 'Versione attuale', nofile: 'Il file non è ancora disponibile.', started: 'Il download è iniziato',
+      empty: 'Non hai ancora prodotti su questo account. Se hai acquistato, controlla di aver usato l’account Roblox giusto.', nodiscord: 'Il tuo Discord non è collegato. Usa /link nel nostro server per ricevere prodotti e avvisi in un messaggio diretto.',
+      cancelled: 'Hai annullato l’accesso. Puoi riprovare.', expired: 'Il tentativo di accesso è scaduto. Riprova.', session: 'La sessione è terminata. Accedi di nuovo.', fail: 'Impossibile completare. Riprova.', gone: 'Questo file non è più disponibile per te.', loading: 'Caricamento…' },
+    de: { title: 'Dein Konto', gate: 'Melde dich mit dem Roblox-Konto an, mit dem du gekauft hast, um deine Lizenzen zu sehen und Produkte herunterzuladen.', enter: 'Mit Roblox anmelden', out: 'Abmelden', mine: 'Deine Produkte',
+      active: 'Aktiv', suspended: 'Ausgesetzt', revoked: 'Widerrufen', pending_claim: 'Ausstehend', team: 'Team-Zugriff', review: 'In Prüfung',
+      since: 'Seit', person: 'Autorisierte Person', nobody: 'Niemand', first: 'Erste Nutzung', view: 'Auf Roblox ansehen', unused: 'Noch nicht genutzt', reason: 'Grund', help: 'Falls das ein Fehler ist, wende dich auf Discord an einen Administrator.',
+      download: 'Herunterladen', current: 'Aktuelle Version', nofile: 'Die Datei ist noch nicht verfügbar.', started: 'Der Download hat begonnen',
+      empty: 'Dieses Konto hat noch keine Produkte. Falls du gekauft hast, prüfe, ob du das richtige Roblox-Konto verwendest.', nodiscord: 'Dein Discord ist nicht verknüpft. Nutze /link auf unserem Server, um Produkte und Hinweise per Direktnachricht zu erhalten.',
+      cancelled: 'Du hast die Anmeldung abgebrochen. Du kannst es erneut versuchen.', expired: 'Der Anmeldeversuch ist abgelaufen. Versuche es erneut.', session: 'Deine Sitzung ist beendet. Melde dich erneut an.', fail: 'Das hat nicht geklappt. Versuche es erneut.', gone: 'Diese Datei ist für dich nicht mehr verfügbar.', loading: 'Wird geladen…' },
+  };
+  const LANG = (navigator.languages ?? [navigator.language]).map(l => l.slice(0, 2).toLowerCase()).find(l => TEXTS[l]) ?? 'en';
+  const T = TEXTS[LANG];
+  document.documentElement.lang = LANG;
+
+  // ---------- Utilidades ----------
+
+  const $ = id => document.getElementById(id);
+  // Todo el texto entra como texto, nunca como HTML
+  function h(tag, props = {}, ...children) {
+    const [name, ...classes] = tag.split('.');
+    const el = document.createElement(name || 'div');
+    if (classes.length) el.className = classes.join(' ');
+    for (const [k, v] of Object.entries(props)) {
+      if (v === undefined || v === null) continue;
+      if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (k in el) el[k] = v;
+      else el.setAttribute(k, v);
+    }
+    el.append(...children.flat().filter(c => c !== null && c !== undefined && c !== false));
+    return el;
+  }
+  const date = d => new Date(d).toLocaleDateString(LANG, { day: 'numeric', month: 'short', year: 'numeric' });
+  const moment = d => new Date(d).toLocaleString('es', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const size = n => !n ? '' : n >= 1048576 ? `${(n / 1048576).toLocaleString(LANG, { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(n / 1024)).toLocaleString(LANG)} KB`;
+  const join = (...parts) => parts.filter(Boolean).join(' · ');
+  let toastTimer;
+  function toast(text) { $('toast').textContent = text; $('toast').classList.add('on'); clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 4000); }
+
+  // La sesión vive solo en esta pestaña; en modo muy privado, solo en memoria
+  const memory = {};
+  const store = {
+    get: k => { try { return sessionStorage.getItem(k); } catch { return memory[k]; } },
+    set: (k, v) => { memory[k] = v; try { sessionStorage.setItem(k, v); } catch { /* queda en memoria */ } },
+    del: k => { delete memory[k]; try { sessionStorage.removeItem(k); } catch { /* nada que borrar */ } },
+  };
+
+  async function api(action, data = {}) {
+    const session = store.get('verice-session');
+    let res, body;
+    try {
+      res = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(session ? { 'x-session': session } : {}) }, body: JSON.stringify({ action, ...data }) });
+      body = await res.json();
+    } catch { throw new Error('network'); }
+    if (body.error === 'session_expired') { store.del('verice-session'); if ($('dialog').open) $('dialog').close(); gate(T.session); }
+    if (body.error) throw new Error(body.error);
+    return body;
+  }
+  // Ejecuta una acción con el botón bloqueado mientras tanto
+  const busy = (fn, show = e => toast(message(e))) => async e => {
+    const b = e.currentTarget;
+    b.disabled = true;
+    try { await fn(e); } catch (err) { if (err.message !== 'session_expired') show(err); } finally { b.disabled = false; }
+  };
+
+  // ---------- Entrada ----------
+
+  const b64 = bytes => btoa(String.fromCharCode(...bytes)).replaceAll('+', '-').replaceAll('/', '_').replaceAll('=', '');
+  async function signIn() {
+    const verifier = b64(crypto.getRandomValues(new Uint8Array(32)));
+    const challenge = b64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
+    const { url } = await api('login', { challenge });
+    if (!url.startsWith('https://apis.roblox.com/')) throw new Error('fail');
+    store.set('verice-verifier', verifier);
+    location.href = url;
+  }
+  function gate(note) {
+    $('who').hidden = true;
+    $('main').replaceChildren(h('div.gate', {}, h('h1', { textContent: T.title }), h('p', { textContent: T.gate }),
+      note ? h('p', { textContent: note, style: 'color:var(--text)' }) : null,
+      h('button.main', { textContent: T.enter, onclick: busy(signIn, () => toast(T.fail)) })));
+  }
+
+  // ---------- Cliente ----------
+
+  let account;
+  function bar() {
+    $('who').replaceChildren(
+      account.user.avatar?.startsWith('https://') ? h('img', { src: account.user.avatar, alt: '', referrerPolicy: 'no-referrer' }) : '',
+      h('span', { textContent: account.user.name }),
+      h('button.text', { textContent: T.out, onclick: busy(async () => { await api('logout').catch(() => {}); store.del('verice-session'); gate(); }) }));
+    $('who').hidden = false;
+  }
+  const fetchFile = id => busy(async () => {
+    const { url } = await api('download', { version_id: id });
+    if (!url.startsWith('https://')) throw new Error('fail');
+    location.href = url;
+    toast(T.started);
+  }, e => toast(e.message === 'not_available' ? T.gone : T.fail));
+  const fact = (name, value) => h('div', {}, h('dt', { textContent: name }), h('dd', {}, value));
+
+  function productCard(p) {
+    const now = p.versions.find(v => v.current);
+    const state = p.team ? T.team : p.status === 'active' && !p.downloadable ? T.review : T[p.status] ?? p.status;
+    const kind = p.status === 'active' && !p.downloadable ? 'pending_claim' : p.status;
+    return h('article.product', {},
+      h('div.top', {},
+        h('div', {}, h('h2', { textContent: p.name }), h(`span.state.${kind}`, { textContent: state })),
+        now ? h('button.main', { textContent: join(`${T.download} ${now.version}`, size(now.size)), onclick: fetchFile(now.id) }) : null),
+      p.reason ? h('p.reason', {}, h('b', { textContent: `${T.reason}: ` }), p.reason, h('br'), h('span.soft', { textContent: T.help })) : null,
+      p.team ? null : h('dl.facts', {},
+        fact(T.since, date(p.since)),
+        fact(T.person, p.authorized ? join(p.authorized, p.authorized_map) : T.nobody),
+        fact(T.first, p.used_at ? h('span', {}, `${date(p.used_at)} `, p.place ? h('a', { href: `https://www.roblox.com/games/${encodeURIComponent(p.place)}`, target: '_blank', rel: 'noopener noreferrer', textContent: T.view }) : '') : T.unused)),
+      p.versions.length ? h('ul.versions', {}, p.versions.map(v => h('li', {},
+        h('div.info', {}, h('b', { textContent: v.version }), h('span.soft.small', { textContent: `  ${join(v.current && T.current, date(v.created_at), size(v.size))}` }),
+          v.notes ? h('p.notes', { textContent: v.notes }) : null),
+        v.current ? null : h('button', { textContent: T.download, 'aria-label': `${T.download} ${p.name} ${v.version}`, onclick: fetchFile(v.id) })))) 
+        : p.downloadable ? h('p.soft', { textContent: T.nofile, style: 'margin-top:18px' }) : null);
+  }
+  function mine(box) {
+    box.replaceChildren(h('div.head', {}, h('h1', { textContent: T.mine })),
+      account.user.discord ? '' : h('p.reason', { textContent: T.nodiscord, style: 'margin:0 0 20px' }),
+      ...(account.products.length ? account.products.map(productCard) : [h('p.empty', { textContent: T.empty })]));
+  }
+
+  // ---------- Equipo (siempre en español) ----------
+
+  const STATUS = { active: 'Activa', suspended: 'Suspendida', revoked: 'Revocada', pending_claim: 'Sin reclamar' };
+  const ORIGIN = { payhip: 'Payhip', roblox: 'Robux', manual: 'Regalo' };
+  const ERRORS = {
+    network: 'Sin conexión. Inténtalo otra vez.', server: 'Error del servidor. Inténtalo otra vez.', forbidden: 'Tu cuenta no es del equipo.',
+    invalid_username: 'Ese nombre de Roblox no es válido.', user_not_found: 'No encontré ese usuario de Roblox.', roblox_unavailable: 'Roblox no responde ahora. Inténtalo en un minuto.',
+    not_linked: 'Esa persona todavía no vinculó su cuenta. Pídele que use /link en Discord.', already_owns: 'Ya tiene una licencia de ese producto.', product_unavailable: 'El producto está desactivado.',
+    same_status: 'La licencia ya tiene ese estado.', not_active: 'La licencia no está activa.', is_owner: 'Esa persona ya es la dueña.', already_authorized: 'Ya hay una persona autorizada. Quítala primero.', none: 'No hay nadie autorizado.',
+    already_queued: 'Ya hay una entrega en cola.', reason_required: 'Escribe el motivo.', current_version: 'No se puede ocultar la versión actual.',
+    version_exists: 'Esa versión ya existe. Usa otro número.', invalid_version: 'Usa solo letras, números, puntos y guiones, por ejemplo 1.2.0.', file_too_big: 'El archivo es demasiado grande.', empty_file: 'El archivo está vacío.', file_missing: 'La subida no se completó. Inténtalo otra vez.', storage_unavailable: 'El almacén no responde. Inténtalo otra vez.',
+    upload: 'No se pudo subir el archivo. Inténtalo otra vez.',
+  };
+  const message = e => ERRORS[e.message] ?? 'No se pudo completar.';
+
+  // Ventana con formulario. Si la acción falla se queda abierta y dice por qué.
+  function ask({ title, text, fields = [], action, danger, run }) {
+    const d = $('dialog');
+    const error = h('p.error', { role: 'alert' });
+    const send = h(`button.main`, { textContent: action, type: 'submit' });
+    if (danger) send.style.cssText = 'background:#e5484d;color:#fff';
+    const form = h('form', { method: 'dialog', onsubmit: async e => {
+      e.preventDefault();
+      send.disabled = true; error.textContent = '';
+      try { await run(new FormData(form), form); d.close(); } catch (err) { error.textContent = message(err); } finally { send.disabled = false; }
+    } }, fields, error, h('div.buttons', {}, h('button.text', { textContent: 'Cancelar', type: 'button', onclick: () => d.close() }), send));
+    d.replaceChildren(h('h2', { textContent: title }), text ? h('p.soft', { textContent: text, style: 'margin-top:8px' }) : '', form);
+    d.showModal();
+  }
+  const input = (label, name, props = {}) => h('label', {}, label, h(props.tag ?? 'input', { name, autocomplete: 'off', ...props, tag: undefined }));
+
+  const search = { q: '', status: '', page: 0 };
+  async function licenses(box) {
+    const list = h('div');
+    const load = async () => {
+      const mine = load.n = (load.n ?? 0) + 1;
+      const r = await api('admin.licenses', search).catch(e => { list.replaceChildren(h('p.empty', { textContent: message(e) })); });
+      if (!r || mine !== load.n) return;
+      list.replaceChildren(...(r.items.length ? r.items.map(l => licenseRow(l, load)) : [h('p.empty', { textContent: search.q || search.status ? 'Ninguna licencia coincide.' : 'Todavía no hay licencias.' })]),
+        r.total > r.size ? h('div.pager', {},
+          h('button', { textContent: 'Anteriores', disabled: r.page === 0, onclick: () => { search.page--; load(); } }),
+          h('span.soft', { textContent: `${r.page * r.size + 1}–${Math.min(r.total, (r.page + 1) * r.size)} de ${r.total}` }),
+          h('button', { textContent: 'Siguientes', disabled: (r.page + 1) * r.size >= r.total, onclick: () => { search.page++; load(); } })) : '');
+    };
+    let timer;
+    box.replaceChildren(h('div.head', {}, h('h1', { textContent: 'Licencias' }), h('button.main', { textContent: 'Regalar licencia', onclick: busy(() => gift(load)) })),
+      h('div.filters', {},
+        h('input', { type: 'search', value: search.q, placeholder: 'Usuario de Roblox, producto, correo o código', 'aria-label': 'Buscar licencias', oninput: e => { search.q = e.target.value; search.page = 0; clearTimeout(timer); timer = setTimeout(load, 350); } }),
+        h('select', { 'aria-label': 'Estado', onchange: e => { search.status = e.target.value; search.page = 0; load(); } },
+          h('option', { value: '', textContent: 'Todos los estados' }), Object.entries(STATUS).map(([value, textContent]) => h('option', { value, textContent, selected: search.status === value })))),
+      list);
+    list.append(h('p.empty', { textContent: 'Cargando…' }));
+    await load();
+  }
+  async function gift(done) {
+    const { products } = await api('admin.products');
+    ask({ title: 'Regalar una licencia', text: 'La persona debe haber usado /link. Recibirá el archivo por mensaje directo.', action: 'Regalar',
+      fields: [input('Usuario de Roblox', 'username', { required: true, maxLength: 20 }),
+        h('label', {}, 'Producto', h('select', { name: 'product_id' }, products.filter(p => p.active).map(p => h('option', { value: p.id, textContent: p.name }))))],
+      run: async f => { const r = await api('admin.gift', { username: f.get('username'), product_id: f.get('product_id') }); toast(`${r.product} regalado a ${r.name}${r.has_file ? '' : '. Se entregará cuando subas el archivo'}`); done(); } });
+  }
+  function licenseRow(l, done) {
+    const key = h('code', { textContent: l.key });
+    const change = (status, title, action) => () => ask({ title, danger: true, action, text: `${l.product} · ${l.owner ?? 'sin dueño'}. El dueño recibirá un aviso con el motivo.`,
+      fields: [input('Motivo (lo verá el dueño)', 'reason', { tag: 'textarea', required: true, maxLength: 300 })],
+      run: async f => { const r = await api('admin.status', { id: l.id, status, reason: f.get('reason') }); toast(`${STATUS[r.status]}. ${r.notified ? 'El bot avisará al dueño' : 'El dueño no tiene Discord vinculado'}`); done(); } });
+    return h('details.lic', {},
+      h('summary', {}, h('b', { textContent: l.product }), h('span.owner.soft', { textContent: l.owner ?? l.email ?? 'Sin dueño' }), h(`span.state.${l.status}`, { textContent: STATUS[l.status] ?? l.status })),
+      h('div.more', {},
+        l.reason ? h('p.reason', { style: 'margin:0 0 4px' }, h('b', { textContent: 'Motivo: ' }), l.reason) : null,
+        h('dl.facts', {},
+          fact('Licencia', h('span', {}, key, ' ', h('button.text', { textContent: 'Mostrar', style: 'min-height:0;padding:0 6px', onclick: busy(async e => { const b = e.currentTarget; key.textContent = (await api('admin.key', { id: l.id })).key; b.remove(); }) }))),
+          fact('Origen', join(ORIGIN[l.provider] ?? l.provider, l.amount !== null && `${l.amount.toLocaleString('es')} ${l.currency}`)),
+          fact('Fecha', moment(l.created_at)), fact('Roblox', l.roblox ? h('a', { href: `https://www.roblox.com/users/${encodeURIComponent(l.roblox)}/profile`, target: '_blank', rel: 'noopener noreferrer', textContent: l.roblox }) : 'Sin vincular'),
+          fact('Discord', l.discord ?? 'Sin vincular'), l.email ? fact('Correo', l.email) : '', fact('Autorizada', l.authorized ? join(l.authorized, l.authorized_map) : 'Nadie')),
+        h('div.actions', {},
+          l.status === 'active' ? h('button', { textContent: 'Reenviar archivo', onclick: busy(async () => { await api('admin.resend', { id: l.id }); toast('El bot lo enviará en unos segundos'); }) }) : null,
+          l.status === 'active' && !l.authorized ? h('button', { textContent: 'Autorizar a alguien', onclick: () => ask({ title: 'Autorizar a una persona', text: 'Podrá usar esta licencia en juegos a su nombre. Solo una por licencia.', action: 'Autorizar',
+            fields: [input('Usuario de Roblox', 'username', { required: true, maxLength: 20 }), input('Mapa (opcional)', 'map', { maxLength: 100 })],
+            run: async f => { const r = await api('admin.authorize', { id: l.id, username: f.get('username'), map: f.get('map') }); toast(`${r.name} ya puede usarla`); done(); } }) }) : null,
+          l.authorized ? h('button', { textContent: `Quitar a ${l.authorized}`, onclick: busy(async () => { await api('admin.deauthorize', { id: l.id }); toast('Autorización retirada'); done(); }) }) : null,
+          l.status === 'suspended' || l.status === 'revoked' ? h('button', { textContent: 'Reactivar', onclick: busy(async () => { await api('admin.status', { id: l.id, status: 'active' }); toast('Licencia reactivada'); done(); }) }) : null,
+          l.status === 'active' ? h('button', { textContent: 'Suspender', onclick: change('suspended', 'Suspender licencia', 'Suspender') }) : null,
+          l.status !== 'revoked' ? h('button.bad', { textContent: 'Revocar', onclick: change('revoked', 'Revocar licencia', 'Revocar') }) : null)));
+  }
+
+  async function products(box) {
+    box.replaceChildren(h('p.empty', { textContent: 'Cargando…' }));
+    const load = async () => {
+      const r = await api('admin.products');
+      box.replaceChildren(h('div.head', {}, h('div', {}, h('h1', { textContent: 'Productos' }), h('p.soft', { textContent: 'Los productos nuevos se registran en Discord con /product register.' }))),
+        ...(r.products.length ? r.products.map(p => h('article.product', {},
+          h('div.top', {}, h('div', {}, h('h2', { textContent: p.name }), h(`span.state.${p.active ? 'active' : 'off'}`, { textContent: join(p.active ? 'A la venta' : 'Desactivado', `${p.licenses} ${p.licenses === 1 ? 'licencia activa' : 'licencias activas'}`) })),
+            h('button.main', { textContent: 'Subir versión', onclick: () => upload(p, r.max_size, load) })),
+          p.versions.length ? h('ul.versions', {}, p.versions.map(v => h(v.hidden ? 'li.hiddenv' : 'li', {},
+            h('div.info', {}, h('b', { textContent: v.version }), h('span.soft.small', { textContent: `  ${join(v.current && 'Actual', v.hidden && 'Oculta', date(v.created_at), v.file, size(v.size))}` }), v.notes ? h('p.notes', { textContent: v.notes }) : null),
+            h('button.text', { textContent: v.notes ? 'Editar novedades' : 'Añadir novedades', onclick: () => ask({ title: `Novedades de la ${v.version}`, action: 'Guardar', fields: [input('Lo verán los clientes', 'notes', { tag: 'textarea', maxLength: 1500, value: v.notes ?? '' })],
+              run: async f => { await api('admin.version', { id: v.id, notes: f.get('notes') }); load(); } }) }),
+            v.current ? null : h('button.text', { textContent: v.hidden ? 'Mostrar' : 'Ocultar', onclick: busy(async () => { await api('admin.version', { id: v.id, hidden: !v.hidden }); toast(v.hidden ? 'Los clientes ya la ven' : 'Los clientes ya no la ven'); load(); }) }),
+            h('button', { textContent: 'Descargar', onclick: fetchFile(v.id) }))))
+            : h('p.soft', { textContent: 'Todavía no tiene archivo.', style: 'margin-top:18px' })))
+          : [h('p.empty', { textContent: 'Todavía no hay productos.' })]));
+    };
+    await load().catch(e => box.replaceChildren(h('p.empty', { textContent: message(e) })));
+  }
+  function upload(p, max, done) {
+    const bar = h('progress', { max: 1, value: 0, hidden: true, 'aria-label': 'Progreso de la subida' });
+    const notify = h('input', { type: 'checkbox', name: 'notify' });
+    ask({ title: `Subir versión de ${p.name}`, text: p.versions.length ? `Actual: ${p.version}. Las anteriores siguen en el historial.` : null, action: 'Subir',
+      fields: [input('Número de versión', 'version', { required: true, maxLength: 20, placeholder: '1.2.0' }), input(`Archivo (máximo ${size(max)})`, 'file', { type: 'file', required: true }),
+        input('Novedades (opcional, las verán los clientes)', 'notes', { tag: 'textarea', maxLength: 1500 }),
+        p.versions.length ? h('label.check', {}, h('input', { type: 'checkbox', name: 'archive', onchange: e => { notify.disabled = e.target.checked; if (e.target.checked) notify.checked = false; } }), 'Es una versión antigua: guardarla en el historial sin cambiar la actual') : '',
+        h('label.check', {}, notify, 'Avisar por mensaje directo a quienes tienen licencia'), bar],
+      run: async f => {
+        const file = f.get('file');
+        const version = f.get('version').trim();
+        const { path, url } = await api('admin.upload_start', { product_id: p.id, version, filename: file.name, size: file.size });
+        bar.hidden = false;
+        try {
+          await new Promise((ok, no) => {
+            const x = new XMLHttpRequest();
+            x.open('PUT', url);
+            x.setRequestHeader('Content-Type', 'application/octet-stream');
+            x.upload.onprogress = e => { if (e.lengthComputable) bar.value = e.loaded / e.total; };
+            x.onload = () => (x.status < 300 ? ok() : no(new Error('upload')));
+            x.onerror = () => no(new Error('upload'));
+            x.send(file);
+          });
+        } finally { bar.hidden = true; }
+        const r = await api('admin.upload_finish', { product_id: p.id, version, path, notes: f.get('notes'), archive: f.get('archive') === 'on', notify: f.get('notify') === 'on' });
+        toast(`Versión ${version} publicada${r.notified ? `. Se avisará a ${r.notified} ${r.notified === 1 ? 'cliente' : 'clientes'}` : ''}`);
+        account = await api('me');
+        done();
+      } });
+  }
+
+  const ACTIONS = {
+    'license.created': 'Licencia creada', 'license.gifted': 'Licencia regalada', 'license.active': 'Licencia reactivada', 'license.suspended': 'Licencia suspendida', 'license.revoked': 'Licencia revocada', 'license.pending_claim': 'Licencia lista para reclamar', 'license.deleted': 'Licencia borrada', 'license.key_viewed': 'Código de licencia consultado',
+    'authorization.granted': 'Persona autorizada', 'authorization.revoked': 'Autorización retirada', 'product.created': 'Producto registrado', 'product.updated': 'Producto actualizado', 'product.deactivated': 'Producto desactivado', 'product.deleted': 'Producto borrado', 'product.downloaded': 'Archivo descargado', 'product.update_sent': 'Aviso de versión enviado',
+    'version.archived': 'Versión antigua añadida', 'version.hidden': 'Versión ocultada', 'version.shown': 'Versión mostrada', 'version.notes': 'Novedades editadas', 'delivery.sent': 'Entrega enviada', 'delivery.failed': 'Entrega fallida', 'delivery.requeued': 'Reenvío pedido',
+    'customer.linked': 'Cuenta vinculada', 'customer.unlinked': 'Cuenta desvinculada', 'purchase.duplicate': 'Compra repetida de un producto que ya tenía', 'shop.published': 'Panel de tienda publicado',
+  };
+  async function activity(box) {
+    box.replaceChildren(h('p.empty', { textContent: 'Cargando…' }));
+    const r = await api('admin.activity').catch(e => { box.replaceChildren(h('p.empty', { textContent: message(e) })); });
+    if (r) box.replaceChildren(h('div.head', {}, h('h1', { textContent: 'Actividad' })), h('ul.log', {}, r.items.map(a => h('li', {},
+      h('time', { dateTime: a.created_at, textContent: moment(a.created_at) }),
+      h('span', {}, h('b', { textContent: ACTIONS[a.action] ?? a.action }), ` ${join(a.product, a.version && `v${a.version}`)}`, a.reason ? h('span.soft', { textContent: `  Motivo: ${a.reason}` }) : ''),
+      h('span.soft', { textContent: a.who ?? 'Automático', style: 'flex:0 1 170px' })))));
+  }
+
+  // ---------- Arranque ----------
+
+  const TABS = { mine: ['Mis productos', mine], licenses: ['Licencias', licenses], products: ['Productos', products], activity: ['Actividad', activity] };
+  function open(name) {
+    const box = h('section');
+    $('main').replaceChildren(account.user.staff ? h('nav', { 'aria-label': 'Secciones' }, Object.entries(TABS).map(([id, [label]]) => h('button', { textContent: label, 'aria-current': id === name ? 'page' : null, onclick: () => open(id) }))) : '', box);
+    TABS[name][1](box);
+  }
+  async function start() {
+    const hash = location.hash.slice(1);
+    if (hash) history.replaceState(null, '', location.pathname); // el código no se queda en la dirección ni en el historial
+    $('main').replaceChildren(h('p.empty', { textContent: T.loading }));
+    if (hash.startsWith('code=')) {
+      const verifier = store.get('verice-verifier') ?? '';
+      store.del('verice-verifier');
+      try { store.set('verice-session', (await api('exchange', { code: hash.slice(5), verifier: verifier || '-' })).session); }
+      catch (e) { return gate(e.message === 'login_expired' ? T.expired : T.fail); }
+    } else if (hash === 'cancelado') return gate(T.cancelled);
+    else if (hash === 'vencido') return gate(T.expired);
+    else if (hash === 'error') return gate(T.fail);
+    if (!store.get('verice-session')) return gate();
+    try { account = await api('me'); } catch (e) { if (e.message !== 'session_expired') gate(T.fail); return; }
+    bar();
+    open('mine');
+  }
+  start();
+}
+</script>
+</body>
+</html>
