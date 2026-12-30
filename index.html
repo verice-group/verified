@@ -19,7 +19,8 @@ h1{margin:0;font-size:clamp(28px,6vw,44px);line-height:1.1;font-weight:600}
 p{margin:0;max-width:34ch;color:#c9cad0;transition:opacity .5s;min-height:3em}
 footer{padding:0 20px max(36px,env(safe-area-inset-bottom));text-align:center}
 a{display:inline-block;padding:13px 26px;border-radius:999px;background:#f5f5f7;color:#09090a;font-weight:600;text-decoration:none}
-a:hover{background:#fff}a:focus-visible{outline:3px solid #8f9098;outline-offset:3px}
+#hint{margin:16px auto 0;min-height:0;color:#f5f5f7}#hint a{padding:0;background:none;color:#c9cad0;font-weight:500;text-decoration:underline;display:block;line-height:44px}#hint a:focus-visible{outline-offset:0}
+#back:hover{background:#fff}a:focus-visible{outline:3px solid #8f9098;outline-offset:3px}
 [hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -32,7 +33,7 @@ a:hover{background:#fff}a:focus-visible{outline:3px solid #8f9098;outline-offset
   <h1 id="title" hidden></h1>
   <p id="text">Tu cuenta de Roblox quedó vinculada. Vuelve a Discord y usa /profile.</p>
 </main>
-<footer><a id="back" href="https://discord.com/channels/@me">Volver a Discord</a></footer>
+<footer><a id="back" href="https://discord.com/channels/@me">Volver a Discord</a><p id="hint" role="status" hidden></p></footer>
 <script>
 {
   // Trazos basados en Hershey Script (dominio público): [ruta, longitud]
@@ -103,29 +104,29 @@ a:hover{background:#fff}a:focus-visible{outline:3px solid #8f9098;outline-offset
       await wait(250);
     }
   }
-  // Abre la app de Discord. Si no hay app, va a la página web (el href del botón).
+  const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  // [computadora, iPhone, enlace]. En iPhone la página suele abrirse dentro de Discord y solo la ✕ la cierra.
+  const HINTS = {
+    es: ['Si tu navegador pregunta, acepta abrir Discord.', 'Toca la ✕ de arriba para volver a Discord.', '¿No tienes la app? Ábrelo en la web'],
+    en: ['If your browser asks, allow it to open Discord.', 'Tap the ✕ at the top to return to Discord.', 'No app? Open it on the web'],
+    pt: ['Se o navegador perguntar, permita abrir o Discord.', 'Toque no ✕ no topo para voltar ao Discord.', 'Não tem o app? Abra na web'],
+  };
+  function showHint() {
+    const lang = navigator.language.slice(0, 2) in HINTS ? navigator.language.slice(0, 2) : 'en';
+    const [pc, phone, label] = HINTS[lang];
+    $('hint').lang = lang;
+    $('hint').replaceChildren(IOS ? phone : pc, Object.assign(document.createElement('a'), { href: back.href, textContent: label }));
+    $('hint').hidden = false;
+  }
+  // Abre la app. Una página no puede saber si está instalada, así que nunca salta sola a la web: ofrece el enlace.
   function openApp(e) {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
     e.preventDefault();
-    const web = back.href;
-    if (/Android/i.test(navigator.userAgent)) {
+    location.href = /Android/i.test(navigator.userAgent)
       // Android trae su propia alternativa web si la app no está instalada
-      location.href = `intent://-/channels/@me#Intent;scheme=discord;package=com.discord;S.browser_fallback_url=${encodeURIComponent(web)};end`;
-      return;
-    }
-    let timer;
-    const stop = () => {
-      clearTimeout(timer);
-      removeEventListener('blur', stop);
-      removeEventListener('pagehide', stop);
-      document.removeEventListener('visibilitychange', stop);
-    };
-    timer = setTimeout(() => { stop(); location.href = web; }, 2500);
-    // Si la página pierde el foco es que la app (o el aviso del navegador) se abrió
-    addEventListener('blur', stop);
-    addEventListener('pagehide', stop);
-    document.addEventListener('visibilitychange', stop);
-    location.href = 'discord://';
+      ? `intent://-/channels/@me#Intent;scheme=discord;package=com.discord;S.browser_fallback_url=${encodeURIComponent(back.href)};end`
+      : 'discord://-/channels/@me';
+    setTimeout(showHint, 700);
   }
   back.addEventListener('click', openApp);
 
