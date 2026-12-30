@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Vérice</title>
+<meta name="description" content="Página de descargas de Vérice">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;background:#09090a;color:#f5f5f7;color-scheme:dark;font:17px/1.5 -apple-system,"SF Pro Text",Inter,"Segoe UI",Roboto,sans-serif;display:grid;grid-template-rows:auto 1fr;overflow-x:hidden}
+.blob{position:fixed;width:58vmax;aspect-ratio:1;border-radius:50%;filter:blur(90px);z-index:-1;animation:float 22s ease-in-out infinite alternate}
+.a{background:#3a3b40;left:-24vmax;top:-26vmax}
+.b{background:#2a2b30;right:-22vmax;bottom:-30vmax;animation-delay:-9s}
+@keyframes float{to{transform:translate(9vmax,6vmax) scale(1.15)}}
+header{padding:28px 24px 0;text-align:center;letter-spacing:.34em;text-indent:.34em;font-size:15px;color:#c9cad0}
+main{display:grid;place-content:center;justify-items:center;text-align:center;padding:32px 20px 72px;gap:14px;transition:opacity .4s}
+main.loading{opacity:0}
+svg{width:56px;height:56px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;margin-bottom:8px}
+h1{margin:0;font-size:clamp(28px,6vw,44px);line-height:1.12;font-weight:600;max-width:18ch;overflow-wrap:anywhere;text-wrap:balance}
+p{margin:0;max-width:36ch;color:#c9cad0}
+#meta{font-variant-numeric:tabular-nums}
+#go{margin-top:18px;padding:15px 34px;border-radius:999px;background:#f5f5f7;color:#09090a;font-weight:600;text-decoration:none;transition:background .2s,transform .2s}
+#go:hover{background:#fff}#go:active{transform:scale(.97)}
+#go:focus-visible{outline:3px solid #8f9098;outline-offset:3px}
+#note{font-size:15px;min-height:3em;margin-top:6px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="blob a"></div><div class="blob b"></div>
+<header>VÉRICE</header>
+<main id="main" class="loading" aria-live="polite">
+  <svg id="icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7v23M14.5 21 24 30.5 33.500 21M8 35v3a4 4 0 0 0 4 4h24a4 4 0 0 0 4-4v-3"/></svg>
+  <h1 id="title"></h1>
+  <p id="meta" hidden></p>
+  <a id="go" rel="noreferrer" hidden></a>
+  <p id="note"></p>
+</main>
+<script>
+{
+  const API = 'https://simgvboxngaibwymklvu.supabase.co/functions/v1/download-link';
+  const TEXTS = {
+    es: { version: 'Versión', go: 'Descargar', ready: 'Tu enlace es personal y dura 10 minutos.', started: 'La descarga empezó. Si no la ves, pulsa el botón otra vez.',
+      expired: ['El enlace venció', 'Vuelve a Discord y pulsa Descargar para obtener otro.'], error: ['No se pudo cargar', 'Revisa tu conexión y vuelve a cargar la página.'] },
+    en: { version: 'Version', go: 'Download', ready: 'Your link is personal and lasts 10 minutes.', started: 'Your download has started. If you don’t see it, press the button again.',
+      expired: ['This link has expired', 'Go back to Discord and press Download to get a new one.'], error: ['Couldn’t load', 'Check your connection and reload the page.'] },
+    pt: { version: 'Versão', go: 'Baixar', ready: 'Seu link é pessoal e dura 10 minutos.', started: 'O download começou. Se não aparecer, clique no botão de novo.',
+      expired: ['O link expirou', 'Volte ao Discord e clique em Baixar para obter outro.'], error: ['Não foi possível carregar', 'Verifique sua conexão e recarregue a página.'] },
+    fr: { version: 'Version', go: 'Télécharger', ready: 'Ton lien est personnel et dure 10 minutes.', started: 'Le téléchargement a commencé. Si tu ne le vois pas, appuie de nouveau sur le bouton.',
+      expired: ['Le lien a expiré', 'Retourne sur Discord et appuie sur Télécharger pour en obtenir un autre.'], error: ['Chargement impossible', 'Vérifie ta connexion et recharge la page.'] },
+    it: { version: 'Versione', go: 'Scarica', ready: 'Il tuo link è personale e dura 10 minuti.', started: 'Il download è iniziato. Se non lo vedi, premi di nuovo il pulsante.',
+      expired: ['Il link è scaduto', 'Torna su Discord e premi Scarica per averne un altro.'], error: ['Impossibile caricare', 'Controlla la connessione e ricarica la pagina.'] },
+    de: { version: 'Version', go: 'Herunterladen', ready: 'Dein Link ist persönlich und gilt 10 Minuten.', started: 'Der Download hat begonnen. Falls du ihn nicht siehst, drücke noch einmal auf den Button.',
+      expired: ['Der Link ist abgelaufen', 'Geh zurück zu Discord und drücke auf Herunterladen, um einen neuen zu erhalten.'], error: ['Laden fehlgeschlagen', 'Prüfe deine Verbindung und lade die Seite neu.'] },
+  };
+  // Primer idioma del dispositivo que tengamos; si no hay ninguno, inglés
+  const LANG = (navigator.languages ?? [navigator.language]).map(l => l.slice(0, 2).toLowerCase()).find(l => TEXTS[l]) ?? 'en';
+  const T = TEXTS[LANG];
+  const $ = id => document.getElementById(id);
+  document.documentElement.lang = LANG;
+
+  const size = n => n >= 1048576 ? `${(n / 1048576).toLocaleString(LANG, { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(n / 1024)).toLocaleString(LANG)} KB`;
+  const show = () => $('main').classList.remove('loading');
+
+  function problem([title, note]) {
+    $('icon').style.display = 'none';
+    $('meta').hidden = $('go').hidden = true;
+    $('title').textContent = title;
+    $('note').textContent = note;
+    show();
+  }
+
+  async function start() {
+    let res, d;
+    try {
+      res = await fetch(`${API}?c=${encodeURIComponent(location.hash.slice(1))}`);
+      d = await res.json();
+    } catch { return problem(T.error); }
+    if (d.error || !String(d.url).startsWith('https://')) return problem(d.error === 'expired' ? T.expired : T.error);
+
+    document.title = `${d.product} · Vérice`;
+    $('title').textContent = d.product;
+    $('meta').textContent = [`${T.version} ${d.version}`, d.size && size(d.size)].filter(Boolean).join(' · ');
+    $('note').textContent = T.ready;
+    $('go').textContent = T.go;
+    $('go').href = d.url;
+    $('meta').hidden = $('go').hidden = false;
+    $('go').addEventListener('click', () => { $('note').textContent = T.started; });
+    setTimeout(() => problem(T.expired), Math.max(0, new Date(d.expires_at) - Date.now()));
+    show();
+  }
+  start();
+}
+</script>
+</body>
+</html>
