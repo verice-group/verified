@@ -19,8 +19,24 @@ h1{margin:0;font-size:clamp(28px,6vw,44px);line-height:1.1;font-weight:600}
 p{margin:0;max-width:34ch;color:#c9cad0;transition:opacity .5s;min-height:3em}
 footer{padding:0 20px max(36px,env(safe-area-inset-bottom));text-align:center}
 a{display:inline-block;padding:13px 26px;border-radius:999px;background:#f5f5f7;color:#09090a;font-weight:600;text-decoration:none}
-#hint{margin:16px auto 0;min-height:0;color:#f5f5f7}#hint a{padding:0;background:none;color:#c9cad0;font-weight:500;text-decoration:underline;display:block;line-height:44px}#hint a:focus-visible{outline-offset:0}
+@keyframes appear{from{opacity:0}}
+#hint{animation:appear 1.4s ease-out backwards;margin:16px auto 0;min-height:0;color:#f5f5f7}#hint a{padding:0;background:none;color:#c9cad0;font-weight:500;text-decoration:underline;display:block;line-height:44px}#hint a:focus-visible{outline-offset:0}
 #back:hover{background:#fff}a:focus-visible{outline:3px solid #8f9098;outline-offset:3px}
+/* En iPhone el aviso aparece cuando la frase termina de escribirse */
+.ios #hint{animation-delay:2.7s}.ios #hint.now{animation-delay:0s}
+/* Teléfonos y tabletas: botón de vidrio, inspirado en Liquid Glass */
+.mobile footer{position:relative}
+.mobile .glow{position:absolute;z-index:-1;left:50%;top:-14px;width:190px;height:84px;margin-left:-95px;border-radius:50%;background:radial-gradient(closest-side,#fff,#aeb4c4 45%,transparent);opacity:.5;filter:blur(14px);animation:drift 7s ease-in-out infinite alternate}
+@keyframes drift{from{transform:translateX(-62px) scale(.85)}to{transform:translateX(62px) scale(1.1)}}
+.mobile #back{position:relative;overflow:hidden;padding:16px 32px;color:#fff;text-shadow:0 1px 3px #0009;-webkit-tap-highlight-color:transparent;
+background:linear-gradient(180deg,#ffffff38,#ffffff12 45%,#ffffff24);
+-webkit-backdrop-filter:blur(9px) saturate(1.8) brightness(.72);backdrop-filter:blur(9px) saturate(1.8) brightness(.72);
+box-shadow:inset 0 0 0 .5px #ffffff59,inset 1.5px 1.5px 1px -1px #ffffffd9,inset -1.5px -1.5px 1px -1px #ffffff99,inset 0 -8px 14px -8px #ffffff40,inset 0 8px 14px -8px #ffffff59,0 10px 30px #00000073;
+transition:transform .45s cubic-bezier(.2,1.7,.4,1),background .3s}
+.mobile #back::before{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,#ffffff4d 50%,transparent 62%);transform:translateX(-110%);animation:shine 6s ease-in-out infinite}
+@keyframes shine{0%,55%{transform:translateX(-110%)}85%,100%{transform:translateX(110%)}}
+.mobile #back:active{transform:scale(1.07,1.04);background:linear-gradient(180deg,#ffffff61,#ffffff2e 45%,#ffffff47)}
+@media (prefers-reduced-transparency:reduce){.mobile #back{background:#3a3b40;-webkit-backdrop-filter:none;backdrop-filter:none}}
 [hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -33,7 +49,7 @@ a{display:inline-block;padding:13px 26px;border-radius:999px;background:#f5f5f7;
   <h1 id="title" hidden></h1>
   <p id="text">Tu cuenta de Roblox quedó vinculada. Vuelve a Discord y usa /profile.</p>
 </main>
-<footer><a id="back" href="https://discord.com/channels/@me">Volver a Discord</a><p id="hint" role="status" hidden></p></footer>
+<footer><i class="glow"></i><a id="back" href="https://discord.com/channels/@me">Volver a Discord</a><p id="hint" role="status" hidden></p></footer>
 <script>
 {
   // Trazos basados en Hershey Script (dominio público): [ruta, longitud]
@@ -126,9 +142,18 @@ a{display:inline-block;padding:13px 26px;border-radius:999px;background:#f5f5f7;
       // Android trae su propia alternativa web si la app no está instalada
       ? `intent://-/channels/@me#Intent;scheme=discord;package=com.discord;S.browser_fallback_url=${encodeURIComponent(back.href)};end`
       : 'discord://-/channels/@me';
+    $('hint').classList.add('now'); // si ya tocó el botón, no se le hace esperar
     setTimeout(showHint, 700);
   }
   back.addEventListener('click', openApp);
+  if (IOS || /Android|Mobile/i.test(navigator.userAgent)) {
+    document.documentElement.classList.add('mobile');
+    back.addEventListener('touchstart', () => {}, { passive: true }); // Safari lo necesita para :active
+  }
+  if (IOS) {
+    document.documentElement.classList.add('ios');
+    showHint(); // la ✕ se indica desde el principio
+  }
 
   const problem = PROBLEMS[location.hash.slice(1)];
   if (problem) {
